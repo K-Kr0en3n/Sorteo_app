@@ -1,7 +1,7 @@
 // =========================================================================
 // CONFIGURACIÓN (Pegaremos aquí la URL de Google Apps Script en el siguiente paso)
 // =========================================================================
-const SCRIPT_URL = "";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzE-t_sQW8yW-4M2MwKWAxnSqCwzAmL5zk0OIt9nwlkqR1YGSAFoOXn3h4BQ67HUTVb/exec";
 
 let totalInscritos = 0;
 
