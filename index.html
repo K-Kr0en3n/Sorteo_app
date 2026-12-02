@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intercambio de Tazas 🎄☕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Nieve decorativa -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <main class="container">
+    <div class="card">
+      <div class="candy-border"></div>
+
+      <!-- Carátula Navideña -->
+      <header class="hero">
+        <div class="mug-illustration">
+          <!-- Ilustración SVG de Taza Navideña -->
+          <svg viewBox="0 0 180 150" width="130" height="108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Vapor -->
+            <path class="steam s1" d="M68 42C68 32 76 28 76 18" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+            <path class="steam s2" d="M90 38C90 26 98 22 98 12" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round"/>
+            <path class="steam s3" d="M112 42C112 32 120 28 120 18" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Bastón de caramelo -->
+            <path d="M112 62L126 36C130 29 140 31 141 39C142 44 138 48 134 49" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+            <path d="M112 62L126 36C130 29 140 31 141 39C142 44 138 48 134 49" stroke="#DC2626" stroke-width="9" stroke-linecap="round" stroke-dasharray="6 8"/>
+            <!-- Asa -->
+            <path d="M132 70H144C153.941 70 162 78.0589 162 88V98C162 107.941 153.941 116 144 116H132" stroke="#D97706" stroke-width="10" stroke-linecap="round"/>
+            <!-- Cuerpo de la taza -->
+            <rect x="44" y="56" width="92" height="76" rx="16" fill="#B91C1C"/>
+            <path d="M44 72C44 63.1634 51.1634 56 60 56H120C128.837 56 136 63.1634 136 72V76H44V72Z" fill="#991B1B"/>
+            <!-- Franja dorada y copo -->
+            <rect x="44" y="88" width="92" height="16" fill="#F59E0B" fill-opacity="0.25"/>
+            <circle cx="90" cy="96" r="11" fill="#FEF3C7"/>
+            <path d="M90 88V104M82 96H98M84.5 90.5L95.5 101.5M95.5 90.5L84.5 101.5" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Muérdago -->
+            <ellipse cx="52" cy="126" rx="11" ry="6" transform="rotate(-25 52 126)" fill="#15803D"/>
+            <ellipse cx="67" cy="128" rx="11" ry="6" transform="rotate(20 67 128)" fill="#166534"/>
+            <circle cx="60" cy="123" r="4" fill="#EF4444"/>
+            <circle cx="56" cy="128" r="3.5" fill="#DC2626"/>
+            <!-- Base -->
+            <rect x="34" y="132" width="112" height="7" rx="3.5" fill="#78350F" fill-opacity="0.35"/>
+          </svg>
+        </div>
+
+        <span class="badge">Edición Navideña 2026</span>
+        <h1>Intercambio de Tazas :3</h1>
+        <p class="subtitle">
+          Inscríbete para entrar al sorteo y guarda tu clave secreta para el momento de la revelación.
+        </p>
+
+        <!-- Contador Bonito de Inscritos -->
+        <div class="counter-card" aria-live="polite">
+          <div class="counter-icon">☕</div>
+          <div class="counter-info">
+            <span class="counter-label">Participantes inscritos</span>
+            <div class="counter-number-row">
+              <span class="counter-value" id="contador-inscritos">0</span>
+              <span class="counter-unit" id="contador-texto">tazas listas</span>
+            </div>
+          </div>
+          <div class="counter-sparkle">🎄</div>
+        </div>
+      </header>
+
+      <!-- Formulario de Inscripción -->
+      <section class="form-section">
+        <form id="form-registro" autocomplete="off">
+          <div class="field">
+            <label for="nombre">Nombre o Apodo *</label>
+            <input type="text" id="nombre" placeholder="Ej. Kevin Huaman o RenoCafetero" maxlength="40" required />
+            <small>Con este nombre entrarás al sorteo de tazas.</small>
+          </div>
+
+          <!-- Generador de Contraseña -->
+          <div class="field password-box">
+            <label for="password">Tu contraseña secreta *</label>
+            <div class="password-row">
+              <input type="text" id="password" placeholder="Genera o escribe tu clave" minlength="4" maxlength="20" required />
+              <button type="button" id="btn-generar-pass" class="btn-secondary" title="Generar clave navideña">
+                🎲 Generar
+              </button>
+              <button type="button" id="btn-copiar-pass" class="btn-icon" title="Copiar contraseña">
+                📋
+              </button>
+            </div>
+            <small id="pass-feedback">Guárdala bien: servirá para verificar tu participación en el sorteo.</small>
+          </div>
+
+          <button type="submit" id="btn-submit" class="btn-primary">
+            🎅 Inscribirme al intercambio
+          </button>
+        </form>
+
+        <!-- Ticket de confirmación -->
+        <div id="ticket-confirmacion" class="ticket hidden">
+          <div class="ticket-header">✨ ¡Ya estás inscrito! ✨</div>
+          <p>Toma captura o guarda tu clave antes de cerrar:</p>
+          <div class="ticket-data">
+            <div><span>Participante:</span> <strong id="ticket-nombre"></strong></div>
+            <div><span>Clave secreta:</span> <strong id="ticket-pass"></strong></div>
+          </div>
+          <button type="button" id="btn-nuevo-registro" class="btn-secondary">Registrar a otra persona</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
