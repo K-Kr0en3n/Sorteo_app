@@ -1,7 +1,7 @@
 // =========================================================================
 // CONFIGURACIÓN DE CONEXIÓN CON GOOGLE APPS SCRIPT
 // =========================================================================
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzE-t_sQW8yW-4M2MwKWAxnSqCwzAmL5zk0OIt9nwlkqR1YGSAFoOXn3h4BQ67HUTVb/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbytPFy__UdYBJ74iaj8Y3Lm7yqoH4zTrX6tvQGrPMnxjzu5afBRn2Hbbl7sKFHaFBqR/exec";
 
 let totalInscritos = 0;
 
