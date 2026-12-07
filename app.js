@@ -1,5 +1,5 @@
 // =========================================================================
-// CONFIGURACIÓN (Pegaremos aquí la URL de Google Apps Script en el siguiente paso)
+// CONFIGURACIÓN DE CONEXIÓN CON GOOGLE APPS SCRIPT
 // =========================================================================
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzE-t_sQW8yW-4M2MwKWAxnSqCwzAmL5zk0OIt9nwlkqR1YGSAFoOXn3h4BQ67HUTVb/exec";
 
@@ -7,9 +7,10 @@ let totalInscritos = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
   initSnow();
+  initTabs();
   initCounter();
   initPasswordGenerator();
-  initForm();
+  initForms();
 
   generarClaveNavidena();
 });
@@ -30,24 +31,33 @@ function initSnow() {
   }
 }
 
-// 2. Contador de participantes inscritos
-async function initCounter() {
-  if (SCRIPT_URL) {
-    try {
-      const res = await fetch(`${SCRIPT_URL}?accion=contar`);
-      const data = await res.json();
-      if (typeof data.total === "number") {
-        actualizarContadorUI(data.total, false);
-        return;
-      }
-    } catch (err) {
-      console.warn("No se pudo obtener el conteo inicial:", err);
-    }
-  }
+// 2. Navegación entre Consulta y Registro
+function initTabs() {
+  const buttons = document.querySelectorAll(".tab-btn");
+  const contents = document.querySelectorAll(".tab-content");
 
-  // En modo vista previa (sin SCRIPT_URL aún), recuerda los registros de prueba locales
-  const guardadoLocal = Number(localStorage.getItem("tazas_inscritos_demo") || 0);
-  actualizarContadorUI(guardadoLocal, false);
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      contents.forEach((c) => c.classList.remove("active"));
+
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.target).classList.add("active");
+    });
+  });
+}
+
+// 3. Contador de participantes inscritos
+async function initCounter() {
+  try {
+    const res = await fetch(`${SCRIPT_URL}?accion=contar`);
+    const data = await res.json();
+    if (typeof data.total === "number") {
+      actualizarContadorUI(data.total, false);
+    }
+  } catch (err) {
+    console.warn("No se pudo obtener el conteo inicial:", err);
+  }
 }
 
 function actualizarContadorUI(nuevoTotal, animar = true) {
@@ -60,13 +70,13 @@ function actualizarContadorUI(nuevoTotal, animar = true) {
 
   if (animar) {
     elNumero.classList.remove("bump");
-    void elNumero.offsetWidth; // Reinicia la animación
+    void elNumero.offsetWidth;
     elNumero.classList.add("bump");
     setTimeout(() => elNumero.classList.remove("bump"), 350);
   }
 }
 
-// 3. Generador de contraseñas temáticas de tazas y Navidad
+// 4. Generador de contraseñas temáticas
 function generarClaveNavidena() {
   const palabras = [
     "TAZA", "CAFE", "CACAO", "RENO", "NOEL",
@@ -98,8 +108,49 @@ function initPasswordGenerator() {
   });
 }
 
-// 4. Envío del formulario
-function initForm() {
+// 5. Formularios de Consulta y Registro
+function initForms() {
+  // --- CONSULTA POR CÓDIGO SECRETO ---
+  const formConsulta = document.getElementById("form-consulta");
+  const btnConsultar = document.getElementById("btn-consultar");
+  const resultadoCard = document.getElementById("resultado-card");
+
+  formConsulta.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const codigo = document.getElementById("consulta-pass").value.trim();
+    if (!codigo) return;
+
+    btnConsultar.disabled = true;
+    btnConsultar.textContent = "⏳ Buscando en el trineo...";
+    resultadoCard.classList.add("hidden");
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ accion: "consultar", password: codigo })
+      });
+      const data = await res.json();
+
+      if (!data.ok) throw new Error(data.error || "No se pudo consultar el código.");
+
+      document.getElementById("res-dador").textContent = data.dador;
+      document.getElementById("res-receptor").textContent = `🎁 ${data.receptor}`;
+      resultadoCard.classList.remove("hidden");
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btnConsultar.disabled = false;
+      btnConsultar.textContent = "🔍 Descubrir a quién le regalo";
+    }
+  });
+
+  document.getElementById("btn-ocultar-resultado").addEventListener("click", () => {
+    resultadoCard.classList.add("hidden");
+    document.getElementById("consulta-pass").value = "";
+  });
+
+  // --- REGISTRO ---
   const formRegistro = document.getElementById("form-registro");
   const ticket = document.getElementById("ticket-confirmacion");
   const btnSubmit = document.getElementById("btn-submit");
@@ -117,23 +168,16 @@ function initForm() {
     btnSubmit.textContent = "⏳ Registrando en el intercambio...";
 
     try {
-      if (SCRIPT_URL) {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "No se pudo registrar.");
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "No se pudo registrar.");
 
-        const nuevoTotal = typeof data.total === "number" ? data.total : totalInscritos + 1;
-        actualizarContadorUI(nuevoTotal, true);
-      } else {
-        await new Promise((r) => setTimeout(r, 450));
-        const nuevoTotal = totalInscritos + 1;
-        localStorage.setItem("tazas_inscritos_demo", nuevoTotal);
-        actualizarContadorUI(nuevoTotal, true);
-      }
+      const nuevoTotal = typeof data.total === "number" ? data.total : totalInscritos + 1;
+      actualizarContadorUI(nuevoTotal, true);
 
       document.getElementById("ticket-nombre").textContent = payload.nombre;
       document.getElementById("ticket-pass").textContent = payload.password;
